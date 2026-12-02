@@ -1,42 +1,51 @@
 
-/* This is the Fitness Hub mobile navigation script.
-   It makes the hamburger button open and close the menu.
-   This helps phone users reach all five website pages. */
+// MOBILE NAVIGATION HAMBURGER
 
-// This finds the hamburger button and navigation menu.
-// JavaScript uses these elements to control the mobile menu.
-const menuButton = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".site-nav");
+// This function contains the mobile navigation code.
+// It runs when the shared JavaScript file loads on each page.
+(function () {
 
-// This checks that both elements exist before using them.
-// It prevents errors if a page is missing either element.
-if (menuButton && navigation) {
+    // These variables find the hamburger button and navigation.
+    // They allow JavaScript to control the existing HTML elements.
+    const btn = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('main-navigation');
 
-    // This listens for clicks on the hamburger button.
-    // Each click opens or closes the navigation menu.
-    // The open class connects JavaScript to the CSS rules.
-    menuButton.addEventListener("click", function () {
-        const isOpen = navigation.classList.toggle("open");
+    // This check stops the script if either element is missing.
+    // It prevents JavaScript errors on pages without navigation.
+    if (!btn || !nav) return;
 
-        // This updates the button's accessibility information.
-        // Screen readers can tell whether the menu is open.
-        menuButton.setAttribute("aria-expanded", String(isOpen));
+    // This function opens or closes the mobile navigation.
+    // The menu-open class controls whether the links are visible.
+    // aria-expanded tells screen readers the current menu state.
+    function setOpen(open) {
+        document.body.classList.toggle('menu-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+    }
 
-        // This updates the button's label.
-        // It tells visitors what clicking the button will do.
-        menuButton.setAttribute(
-            "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
-        );
+    // This event runs when the hamburger button is clicked.
+    // It switches between the open and closed menu states.
+    btn.addEventListener('click', function () {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
     });
 
-    // This closes the mobile menu after a visitor selects a link.
-    // It keeps the menu from staying open unnecessarily.
-    navigation.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-            navigation.classList.remove("open");
-            menuButton.setAttribute("aria-expanded", "false");
-            menuButton.setAttribute("aria-label", "Open navigation menu");
+    // This block adds a click event to every navigation link.
+    // Selecting a link closes the menu before navigating.
+    nav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            setOpen(false);
         });
     });
-}
+
+    // This keyboard event closes the menu when Escape is pressed.
+    // It also returns focus to the hamburger for keyboard users.
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' &&
+            btn.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            btn.focus();
+        }
+    });
+
+})();
+
